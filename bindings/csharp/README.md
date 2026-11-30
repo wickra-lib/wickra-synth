@@ -17,8 +17,8 @@ Two projects live here:
 
 | Path | What it is |
 |------|------------|
-| [`WickraSynth/`](WickraSynth/) | The `Wickra.Synth` package: `Synth`, the P/Invoke surface, and the resolver that finds the native library. Its [README](WickraSynth/README.md) is the one NuGet renders. |
-| [`WickraSynth.Tests/`](WickraSynth.Tests/) | xUnit tests, including the golden-corpus check that this binding reproduces `golden/expected` byte for byte. |
+| [`WickraSynth/`](https://github.com/wickra-lib/wickra-synth/tree/main/bindings/csharp/WickraSynth) | The `Wickra.Synth` package: `Synth`, the P/Invoke surface, and the resolver that finds the native library. This README is the one NuGet renders. |
+| [`WickraSynth.Tests/`](https://github.com/wickra-lib/wickra-synth/tree/main/bindings/csharp/WickraSynth.Tests) | xUnit tests, including the golden-corpus check that this binding reproduces `golden/expected` byte for byte. |
 
 This file is the developer view; the package description a consumer reads on
 [nuget.org](https://www.nuget.org/packages/Wickra.Synth) is
