@@ -162,6 +162,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-synth>
 - **Docs** (guides, spec reference, cookbook): <https://synth.wickra.org>
+- **C and C++ API page:** <https://synth.wickra.org/api/c>
 - **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-synth/tree/main/examples/c)
 
 Wickra Synth ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any

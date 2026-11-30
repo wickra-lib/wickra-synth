@@ -98,6 +98,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-synth>
 - **Docs** (guides, spec reference, cookbook): <https://synth.wickra.org>
+- **Node.js API page:** <https://synth.wickra.org/api/node>
 - **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-synth/tree/main/examples/node)
 
 - The main project: <https://github.com/wickra-lib/wickra-synth>

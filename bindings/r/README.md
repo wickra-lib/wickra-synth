@@ -105,6 +105,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-synth>
 - **Docs** (guides, spec reference, cookbook): <https://synth.wickra.org>
+- **R API page:** <https://synth.wickra.org/api/r>
 - **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-synth/tree/main/examples/r)
 
 - The main project: <https://github.com/wickra-lib/wickra-synth>

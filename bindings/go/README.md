@@ -117,6 +117,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-synth>
 - **Docs** (guides, spec reference, cookbook): <https://synth.wickra.org>
+- **Go API page:** <https://synth.wickra.org/api/go>
 - **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-synth/tree/main/examples/go)
 
 - The main project: <https://github.com/wickra-lib/wickra-synth>
