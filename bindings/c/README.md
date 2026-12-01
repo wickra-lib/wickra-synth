@@ -13,23 +13,18 @@
 
 **Deterministic synthetic market microstructure — for C / C++. `cargo build -p wickra-synth-c --release` — a prebuilt shared/static library plus a generated `wickra_synth.h`, no system dependencies.**
 
-The C ABI is the hub every C-capable language (C, C++, C#, Go, Java, R) links
-against. It exposes `wickra-synth-core` as a tiny, JSON-shaped surface built as
-both a `cdylib` (dynamic library) and a `staticlib`.
+`wickra-synth-c` wraps `wickra-synth-core` in four C functions — build a generator from a spec, send it commands, free it, read the version — compiled as a `cdylib` and a `staticlib`. The C#, Go, Java and R bindings of wickra-synth call exactly these four.
 
 ## Install
 
-Grab the prebuilt header + library for your platform from the
-[GitHub releases](https://github.com/wickra-lib/wickra-synth/releases) — each archive
-has `wickra_synth.h`, the C++ wrapper where the binding ships one, and the shared/static
-library — or build from source:
+Every [wickra-synth release](https://github.com/wickra-lib/wickra-synth/releases) attaches, per platform, `wickra_synth.h`, the C++ wrapper `wickra_synth.hpp` and the shared and static library. To produce them from a checkout:
 
 ```bash
 cargo build -p wickra-synth-c --release
 # -> target/release/libwickra_synth.{so,dylib} or wickra_synth.dll (+ import lib) + a staticlib
 ```
 
-Then compile against the header and link the library.
+A plain C program then needs `-I bindings/c/include` and `-lwickra_synth` (with `-L target/release`).
 
 ## Quick start
 
@@ -97,7 +92,7 @@ const char         *wickra_synth_version(void);
 
 - **`wickra_synth_new`** builds a synth from a spec JSON. Returns
   `NULL` if the argument is null, not UTF-8, or not a valid spec.
-- **`wickra_synth_free`** destroys a handle (null is a no-op).
+- **`wickra_synth_free`** releases the generator together with any response it still holds; `NULL` is ignored.
 - **`wickra_synth_command`** applies a command JSON and writes the
   response JSON into the caller's buffer using a length-out protocol (below).
 - **`wickra_synth_version`** returns a static, NUL-terminated version
@@ -112,27 +107,17 @@ Commands are JSON objects with a `"cmd"` field: `set_spec`, `generate`,
 `generate`, an `{"events":[...]}` list for `generate_stream`, or `{"ok":true}`
 for `set_spec`.
 
-The response is returned via a caller-owned buffer with a length-out protocol —
-the callee never allocates memory the caller must free:
+The answer lands in a buffer you own, in a measure-then-write pair, as `gen.c` above does: called with `out = NULL, cap = 0`, `wickra_synth_command` runs the command and returns the length of the JSON answer; called again with at least `len + 1` bytes it writes that answer and a NUL. The second call does not run the command again — the handle keeps the measured answer, keyed on the command bytes — so a `set_spec` inside the pair changes the spec exactly once. When `cap` is already larger than the answer, the first call writes it.
 
-1. Call with `out = NULL`, `cap = 0` to learn the response length `len`
-   (excluding the terminating NUL).
-2. Allocate `len + 1` bytes and call again; the response plus a NUL is written.
+| Return | Meaning |
+|--------|---------|
+| `>= 0` | Length of the JSON answer, without the NUL. |
+| `-1` `WICKRA_SYNTH_ERR_NULL` | `handle` or `cmd_json` was `NULL`. |
+| `-2` `WICKRA_SYNTH_ERR_UTF8` | `cmd_json` is not UTF-8. |
+| `-3` `WICKRA_SYNTH_ERR_PANIC` | The core panicked; the panic stopped at the boundary. |
+| `-4` `WICKRA_SYNTH_ERR_PENDING` | A different command arrived before the measured answer was collected: finish the pair, or measure again with `out = NULL, cap = 0`. |
 
-Whenever `len < cap`, the response is written on that call, so a
-sufficiently-large buffer needs only one call.
-
-Return codes:
-
-| Return   | Meaning                                             |
-|----------|-----------------------------------------------------|
-| `>= 0`   | Response length in bytes (excluding the NUL).       |
-| `-1`     | A required pointer (`handle` or `cmd_json`) is null. |
-| `-2`     | `cmd_json` is not valid UTF-8.                       |
-| `-3`     | A panic was caught at the boundary.                 |
-
-Domain errors (a bad spec, an unknown command) are **not** negative — they come
-back in-band as `{"ok":false,"error":...}` JSON in the buffer.
+A spec the core rejects or a `cmd` it does not know is no error code: the answer itself reads `{"ok":false,"error":"..."}`.
 
 Because a given seed produces byte-identical output on every platform, the JSON
 a caller reads here matches, byte for byte, what every other language binding
@@ -149,25 +134,13 @@ cbindgen --config cbindgen.toml --crate wickra-synth-c --output include/wickra_s
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the C ABI itself, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md).
+In C the answer arrives already serialised as JSON in your buffer; the generation behind it is measured in Rust, where 100 000 bars with a 5-level book and 50 trades per bar take 140 ms ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-synth>
-- **Docs** (guides, spec reference, cookbook): <https://synth.wickra.org>
 - **C and C++ API page:** <https://synth.wickra.org/api/c>
-- **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-synth/tree/main/examples/c)
-
-Wickra Synth ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Examples:** [`examples/c/`](https://github.com/wickra-lib/wickra-synth/tree/main/examples/c) — `gen.c` and `gen.cpp`, the golden checks in C and C++, and `streaming_test.c` for `generate_stream`.
+- **Repository:** <https://github.com/wickra-lib/wickra-synth>
 
 ## Security
 

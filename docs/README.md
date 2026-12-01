@@ -26,20 +26,8 @@ never after it.
   [docs.rs/wickra-synth-core](https://docs.rs/wickra-synth-core).
 - **Runnable code** lives in [`../examples/`](../examples/), one per language,
   all printing the same three candles from seed 42.
-- **The project page** is built from the separate
-  [wickra-synth-site](https://github.com/wickra-lib/wickra-synth-site)
-  repository. It is not deployed yet, so there is no URL to link; open a pull
-  request there for anything that belongs on a website rather than beside the
-  code.
+- **The project page** at [synth.wickra.org](https://synth.wickra.org) is a VitePress site built from the separate [wickra-synth-site](https://github.com/wickra-lib/wickra-synth-site) repository; anything that belongs on the website rather than beside the code goes there as a pull request.
 
 Keeping this file short is deliberate. Without it, a reader opening `docs/` has
 no way to tell which pages are contracts and which are prose, and a second
 documentation tree grows in the repository beside the first.
-
-## Editing the docs
-
-The documentation site is a separate git repository at
-`https://github.com/wickra-lib/wickra-synth-site`. Open a pull request there to
-propose changes; the site is built with VitePress and deploys to
-`synth.wickra.org`. The files in this directory change in the same commit as
-the code they describe.

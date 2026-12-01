@@ -1,18 +1,13 @@
 # Wickra Synth examples — Go
 
-Runnable Go examples for the [Wickra Synth Go binding](../../bindings/go). The binding links against the
-prebuilt C ABI library, so build and stage it once before running anything:
-
-```bash
-cargo build -p wickra-synth-c --release
-cp target/release/libwickra_synth.so bindings/go/lib/linux_amd64/   # match your GOOS_GOARCH
-```
+`gen.go` runs the seed-42 spec through the [Go binding](../../bindings/go) and prints three candles. Its `go.mod` replaces the binding with `../../bindings/go`, so cgo links against whatever library sits in that directory's `lib/<goos>_<goarch>/`.
 
 ## Run
 
-As the CI examples job runs it, from the repository root:
+From the repository root, the CI `examples` job does this on Linux x86-64 (use your own `GOOS_GOARCH` directory elsewhere):
 
 ```bash
+cargo build -p wickra-synth-c --release
 mkdir -p bindings/go/lib/linux_amd64
 cp target/release/libwickra_synth.so bindings/go/lib/linux_amd64/
 export LD_LIBRARY_PATH="$PWD/bindings/go/lib/linux_amd64:${LD_LIBRARY_PATH:-}"
@@ -23,4 +18,4 @@ cd examples/go && go run .
 
 | Example | What it does |
 |---------|--------------|
-| `gen.go` | A runnable Go example: generate synthetic microstructure and print the first three candles. |
+| `gen.go` | `wickra.New`, one `generate` command, the candles decoded with `encoding/json`, three of them printed. |
