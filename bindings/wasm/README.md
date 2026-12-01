@@ -13,11 +13,7 @@
 
 **Deterministic synthetic market microstructure — for WASM. `npm install wickra-synth-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
 
-WebAssembly bindings for the Wickra synthetic-microstructure generator, compiled
-from Rust with [wasm-bindgen](https://wasm-bindgen.github.io/wasm-bindgen/). A
-`Synth` is built from a spec JSON and driven by command JSONs over a JSON
-boundary, so a browser front-end runs against the exact same core as every other
-Wickra Synth binding.
+The synthetic-microstructure generator compiled to WebAssembly with [wasm-bindgen](https://wasm-bindgen.github.io/wasm-bindgen/), for a page or a bundler that wants seeded OHLCV, book, trade and funding data without a server: load the module with `init()`, build a `Synth` from a spec, and read JSON answers from it.
 
 ## Install
 
@@ -56,47 +52,25 @@ console.log(out.candles.length); // 20
 
 ### Surface
 
-- **`new Synth(specJson)`** — build a synth from a spec JSON (throws if the spec
-  is invalid).
-- **`synth.command(cmdJson) -> string`** — apply a command envelope
-  (`{"cmd":"...", ...}`) and return the response JSON. Commands: `set_spec`,
-  `generate`, `generate_stream`, `version`.
-- **`synth.version() -> string`** and the module-level **`version()`** — the
-  crate version.
+- **`new Synth(specJson)`** — the generator for one spec (seed, bars, start price, regimes, microstructure); `await init()` must have resolved first.
+- **`synth.command(cmdJson) -> string`** — `set_spec`, `generate`, `generate_stream` or `version` as `{"cmd": ...}`, answered with a JSON string.
+- **`synth.version() -> string`** and the module-level **`version()`** — the wickra-synth version the `.wasm` was compiled from.
 
-An invalid spec throws from the constructor. A malformed command or an unknown
-command name is reported in-band as `{"ok":false,"error":...}` (the response
-JSON), not thrown.
+A spec the core rejects makes the constructor throw. A broken or unknown command does not: the browser gets `{"ok":false,"error":"..."}` back as the response.
 
 ### Determinism
 
-The generator runs single-threaded in the browser sandbox (no worker thread
-pool), which is byte-identical to the native run — the exact cross-language
-golden invariant. The response bytes match every other binding for a given seed.
+In the browser the generator has no worker pool and runs on one thread, and that single-threaded run is the one the native build matches byte for byte, so a page and a Rust service with the same seed see the same candles.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of wasm-bindgen, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md).
+The `.wasm` is compiled from the same Rust code that natively builds 1 000 bars with a 5-level book and one trade per bar in 216 µs ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md)); timings of the WebAssembly build itself are not in that table.
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
+- **WebAssembly API page:** <https://synth.wickra.org/api/wasm>
+- **Example:** [`examples/wasm/gen.mjs`](https://github.com/wickra-lib/wickra-synth/blob/main/examples/wasm/gen.mjs) loads the `--target nodejs` build from `bindings/wasm/pkg` and prints the candles every other language prints.
 - **Repository:** <https://github.com/wickra-lib/wickra-synth>
-- **Docs** (guides, spec reference, cookbook): <https://synth.wickra.org>
-- **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-synth/tree/main/examples/wasm)
-
-- The main project: <https://github.com/wickra-lib/wickra-synth>
-- Documentation: <https://wickra.org>
-
-Wickra Synth ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
 
 ## Security
 

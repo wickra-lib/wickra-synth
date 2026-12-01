@@ -26,11 +26,7 @@
 
 **Deterministic synthetic market microstructure — OHLCV, order book, trades and funding from a single seed, byte-identical across ten languages.**
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
-
-**Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
+The spec fields, the install line of each language and the measured generation speed are on **[synth.wickra.org](https://synth.wickra.org)**; the other Wickra products are listed under [Ecosystem](#ecosystem).
 
 Wickra Synth is one data-driven core, `wickra-synth-core`: a serde **`GenSpec`**
 describes a market regime, a fixed **portable PRNG** (SplitMix64 seeding

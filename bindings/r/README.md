@@ -13,9 +13,7 @@
 
 **Deterministic synthetic market microstructure — for R. `install.packages("wickrasynth", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
 
-R bindings for the Wickra synthetic-microstructure generator over its C ABI hub,
-via `.Call`. A synth is built from a spec JSON and driven over a JSON boundary,
-so the result is byte-identical to every other Wickra Synth binding.
+The `wickrasynth` package brings the seeded generator into an R session through a small `.Call` glue over the wickra-synth C library: three functions, `wksynth_new`, `wksynth_command` and `wksynth_version`, exchanging JSON strings.
 
 ## Install
 
@@ -25,11 +23,7 @@ From r-universe:
 install.packages("wickrasynth", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-The package's `configure` downloads the prebuilt C ABI library for this exact
-version from the GitHub release and bundles it, so an ordinary install needs
-nothing but a C toolchain (Rtools on Windows) for the thin `.Call` glue layer. To
-build against a local checkout instead, point it at the header and library with
-the environment variables below.
+`configure` fetches the C library of exactly this package version from the wickra-synth GitHub release with base R's `download.file` — up to six tries, 20 s apart, so neither curl nor wget is needed — and bundles it next to the compiled `.Call` glue. Compiling that glue takes a C toolchain (Rtools on Windows). `WKSYNTH_INC` and `WKSYNTH_LIB` switch it to a local build instead, see below.
 
 ### Requirements
 
@@ -38,13 +32,9 @@ newer than base R has had for years — the floor is the oldest release this
 project is willing to support rather than a technical minimum, because nothing
 older is tested. CI builds against R `release` only.
 
-The native library is not a system dependency: `configure` downloads the C ABI
-matching this package's version and bundles it beside the compiled object.
-
 ### Building from this repository (contributors)
 
-The C ABI header and shared library are provided out-of-tree through two
-environment variables (set by CI / the installer):
+To compile against a `cargo build -p wickra-synth-c --release` from this checkout rather than the release download, name the directories of its header and library:
 
 ```bash
 export WKSYNTH_INC=/path/to/bindings/c/include   # the header dir
@@ -53,8 +43,7 @@ R CMD INSTALL bindings/r
 Rscript bindings/r/tests/run_tests.R
 ```
 
-At run time the loader must find the shared library on `LD_LIBRARY_PATH`
-(Linux), `DYLD_LIBRARY_PATH` (macOS) or `PATH` (Windows).
+With a library from `WKSYNTH_LIB`, R has to find it at run time as well: on `LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH` on macOS, `PATH` on Windows.
 
 ## Quick start
 
@@ -74,45 +63,25 @@ cat(response)
 
 ### Surface
 
-- **`wksynth_new(spec_json)`** — build a synth from a spec JSON (an external
-  pointer; freed by a finalizer). Raises an R error if the spec is invalid.
-- **`wksynth_command(synth, cmd_json)`** — run a command envelope
-  (`{"cmd":"...", ...}`) and return the response JSON. Commands: `set_spec`,
-  `generate`, `generate_stream`, `version`.
-- **`wksynth_version()`** — the crate version.
+- **`wksynth_new(spec_json)`** — the generator for one spec (seed, bars, start price, regimes, microstructure) as an external pointer that a finalizer frees; a rejected spec stops with an R error.
+- **`wksynth_command(synth, cmd_json)`** — sends `set_spec`, `generate`, `generate_stream` or `version` as `{"cmd": ...}` and returns the JSON answer as a character string.
+- **`wksynth_version()`** — the wickra-synth version of the bundled C library.
 
-Domain errors (a bad command, an unknown command name) come back as an
-`{"ok": false, "error": ...}` response, not as an R error.
+`wksynth_command` stops with an R error on a closed handle or a negative code from the C library. A rejected spec or an unknown `cmd` does not: the string it returns reads `{"ok":false,"error":"..."}`.
 
 ### Determinism
 
-The response bytes are identical across languages for a given seed, because the
-whole generator lives once in the Rust core and this binding forwards its JSON
-verbatim.
+The string `wksynth_command` returns is the C library's JSON, copied as is; parse it with a JSON package of your choice, and for one seed you parse the same text the Java and C# bindings receive.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of R's native `.Call` interface over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md).
+`.Call` passes the command into the C glue and the answer back as one string; how long the generating takes is measured in Rust: 100 000 bars with a 20-level book and 50 trades per bar in 200 ms ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
+- **R API page:** <https://synth.wickra.org/api/r>
+- **Example:** [`examples/r/gen.R`](https://github.com/wickra-lib/wickra-synth/blob/main/examples/r/gen.R)
 - **Repository:** <https://github.com/wickra-lib/wickra-synth>
-- **Docs** (guides, spec reference, cookbook): <https://synth.wickra.org>
-- **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-synth/tree/main/examples/r)
-
-- The main project: <https://github.com/wickra-lib/wickra-synth>
-- Documentation: <https://wickra.org>
-
-Wickra Synth ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
 
 ## Security
 

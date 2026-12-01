@@ -1,43 +1,20 @@
 # Wickra Synth WASM examples
 
-Browser demos for the [Wickra Synth WASM binding](../../bindings/wasm): an HTML page whose module script
-loads the package the same way (`init()`, then construct), builds the same
-object every other binding builds and prints the same output into the page, so
-the pattern transfers one-to-one to your own page.
+[`gen.mjs`](gen.mjs) runs the [WebAssembly binding](../../bindings/wasm) under Node rather than in a page: it `require`s the `--target nodejs` build from `bindings/wasm/pkg/wickra_synth_wasm.js`, generates the seed-42 spec of the other examples (with its 8-bar funding cycle) and prints the version and the first three candles — the same lines the Rust, Python and C examples print.
 
-## Build
+## Run
 
-The WASM module ships as a `wasm-pack` `--target web` bundle. Build it once from
-the repository root:
+From the repository root, as the CI `examples` job does:
 
 ```bash
-wasm-pack build bindings/wasm --target web
+(cd bindings/wasm && wasm-pack build --target nodejs)
+node examples/wasm/gen.mjs
 ```
 
-## Serve
+Without the package built first, the script stops with a message that names the `wasm-pack` command.
 
-ES modules and `fetch()` both need a real HTTP origin, not `file://`. Any static
-server from the repository root works:
-
-```bash
-# Python:
-python -m http.server 8000
-
-# Or Node:
-npx http-server -p 8000
-```
-
-Then open the demo at `http://localhost:8000/examples/wasm/<file>`. CI cannot open
-a browser; it extracts the `<script type="module">` and parses it with
-`node --check`, so a broken edit fails there rather than in a reader's tab.
-
-## Demos
-
-| Demo | What it shows |
-|------|---------------|
-| `gen.mjs` | A runnable WebAssembly example: generate synthetic microstructure through the wasm build and print the first three candles. |
+For a page instead of Node, build `--target web` and load the module with `await init()` before `new Synth(spec)`, as the [binding README](../../bindings/wasm/README.md) shows; this directory has no browser demo.
 
 ## See also
 
-- [`bindings/wasm/README.md`](../../bindings/wasm/README.md) — install, quick start and the API of the package.
-- [`examples/README.md`](../README.md) — the same example in every other language.
+- [`examples/README.md`](../README.md) — the seed-42 example in the other nine languages.
