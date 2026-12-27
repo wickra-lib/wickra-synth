@@ -7,8 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-27
+
+Corrected documentation and refreshed dependencies; the library code is unchanged.
+
 ### Changed
 
+- **Built on wickra-core 2.2.2.** Fifteen bounded oscillators, among them
+  `Stochastic`, `WilliamsR`, `Cmo` and `Tsi`, stay inside their documented range at
+  saturation; other values of these indicators move by at most a few units in the last
+  place.
 - **A draft pull request cannot be merged by accident.** The ci-ok gate
   now runs on a draft and fails there; skipped, it counted as passed and let
   auto-merge merge a draft the moment it was marked ready, before its CI ran.
@@ -654,7 +662,8 @@ no 0.1.0 on npm, and there is no GitHub release for the tag.
   version touchpoint says `0.1.0`, so a bump would have left it behind
   silently.
 
-[Unreleased]: https://github.com/wickra-lib/wickra-synth/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/wickra-lib/wickra-synth/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/wickra-lib/wickra-synth/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/wickra-lib/wickra-synth/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/wickra-lib/wickra-synth/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/wickra-lib/wickra-synth/compare/v0.2.0...v0.2.1

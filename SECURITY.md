@@ -15,7 +15,7 @@ Security fixes target the `main` branch and the latest release.
 | Version | Supported |
 |---------|-----------|
 | `main`  | ✅        |
-| `0.2.3` (latest) | ✅ |
+| `0.2.4` (latest) | ✅ |
 
 ## Reporting a vulnerability
 

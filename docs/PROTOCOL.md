@@ -33,7 +33,7 @@ instead of one.
 ```
 
 ```json
-{"version": "0.2.3"}
+{"version": "0.2.4"}
 ```
 
 The crate version. Takes no spec and never fails.
