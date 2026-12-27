@@ -221,7 +221,9 @@ Wickra Synth is one repository in a family that shares a core and a
 ten-language binding surface:
 
 - [**wickra**](https://github.com/wickra-lib/wickra) — 515 streaming
-  indicators, the core everything else is built on.
+  indicators, the core everything else is built on; each is explained on
+  [docs.wickra.org](https://docs.wickra.org). Synth's candles, books and trades
+  have the shape they read.
 - [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — a
   streaming-native backtester where backtest and live are the same code path.
 - [**wickra-screener**](https://github.com/wickra-lib/wickra-screener) — scan
