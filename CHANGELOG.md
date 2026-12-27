@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which first downloads maven-help-plugin from Central; under Central's
   throttling (429) that download failed a release's Maven job. The version is
   now read from `bindings/java/pom.xml` directly.
+- **Two quick starts of the READMEs run.** The Go one imports the module `go get`
+  installs, `wickra-synth-go`; the npm WebAssembly package has no `init()`.
 - **Dependency updates from Dependabot (#118-#120):** `@napi-rs/cli` 3.11.1 in the
   Node.js lock file, `Microsoft.NET.Test.Sdk` 18.12.0 and twelve GitHub Actions.
 

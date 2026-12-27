@@ -43,7 +43,7 @@ package main
 import (
 	"fmt"
 
-	wickra "github.com/wickra-lib/wickra-synth/bindings/go"
+	wickra "github.com/wickra-lib/wickra-synth-go"
 )
 
 func main() {

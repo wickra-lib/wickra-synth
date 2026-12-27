@@ -13,18 +13,18 @@
 
 **Deterministic synthetic market microstructure — for WASM. `npm install wickra-synth-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
 
-The synthetic-microstructure generator compiled to WebAssembly with [wasm-bindgen](https://wasm-bindgen.github.io/wasm-bindgen/), for a page or a bundler that wants seeded OHLCV, book, trade and funding data without a server: load the module with `init()`, build a `Synth` from a spec, and read JSON answers from it.
+The synthetic-microstructure generator compiled to WebAssembly with [wasm-bindgen](https://wasm-bindgen.github.io/wasm-bindgen/), for a page or a bundler that wants seeded OHLCV, book, trade and funding data without a server: import the module, build a `Synth` from a spec, and read JSON answers from it.
 
 ## Install
 
 ```bash
-npm install wickra-synth-wasm
+npm install wickra-synth-wasm    # the bundler build of wasm-pack, for Vite or webpack
 ```
 
 ### Building from this repository (contributors)
 
 ```bash
-wasm-pack build --target web      # for a browser bundler
+wasm-pack build --target web      # for a page that has no bundler
 wasm-pack build --target nodejs   # for node:test / Node.js
 ```
 
@@ -33,9 +33,7 @@ The output lands in `pkg/`.
 ## Quick start
 
 ```js
-import init, { Synth } from "wickra-synth-wasm";
-
-await init();
+import { Synth } from "wickra-synth-wasm";
 
 const spec = JSON.stringify({
   seed: 42,
@@ -52,7 +50,7 @@ console.log(out.candles.length); // 20
 
 ### Surface
 
-- **`new Synth(specJson)`** — the generator for one spec (seed, bars, start price, regimes, microstructure); `await init()` must have resolved first.
+- **`new Synth(specJson)`** — the generator for one spec (seed, bars, start price, regimes, microstructure). A build with `--target web` has to `await init()` before.
 - **`synth.command(cmdJson) -> string`** — `set_spec`, `generate`, `generate_stream` or `version` as `{"cmd": ...}`, answered with a JSON string.
 - **`synth.version() -> string`** and the module-level **`version()`** — the wickra-synth version the `.wasm` was compiled from.
 
