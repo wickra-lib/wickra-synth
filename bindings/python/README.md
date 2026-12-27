@@ -25,9 +25,6 @@ speaks, byte-identical for a given seed.
 pip install wickra-synth
 ```
 
-Pre-built wheels ship for Linux, macOS and Windows — there is nothing to
-compile and no C library to track down.
-
 ### Building from this repository (contributors)
 
 ```sh
@@ -62,30 +59,19 @@ print(out["candles"][0])     # {'ts': 1700000000, 'open': 100.0, ...}
 
 | Method | Description |
 |--------|-------------|
-| `Synth(spec_json)` | Build a synth from a spec JSON (raises `ValueError` if invalid). |
+| `Synth(spec_json)` | Build the generator from a spec: `seed`, `bars`, `start_price`, the `regimes` the price walks through and the `microstructure` (book depth, spread, trade rate, optional funding). An invalid spec raises `ValueError`. |
 | `synth.command(cmd_json) -> str` | Apply a command JSON, return the response JSON. Commands: `set_spec`, `generate`, `generate_stream`, `version`. |
-| `Synth.version() -> str` | The library version. |
+| `Synth.version() -> str` | The wickra-synth version this wheel was built from. |
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of PyO3, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md).
+From Python, `command` hands the whole response back as one `str`; turning it into objects with `json.loads` is the part that runs in Python, while the generation itself runs in the Rust core — 100 000 bars with a 5-level book and one trade per bar in 25.8 ms ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
+- **Python API page:** <https://synth.wickra.org/api/python>
+- **Example:** [`examples/python/gen.py`](https://github.com/wickra-lib/wickra-synth/blob/main/examples/python/gen.py) adds a funding schedule (`interval_bars`, `base_rate`, `sensitivity`) to the spec above and prints the first three candles.
 - **Repository:** <https://github.com/wickra-lib/wickra-synth>
-- **Docs** (guides, spec reference, cookbook): <https://synth.wickra.org>
-- **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-synth/tree/main/examples/python)
-
-Wickra Synth ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
 
 ## Security
 

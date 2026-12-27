@@ -17,7 +17,7 @@
 [![R-universe](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-synth/r-universe.svg)](https://wickra-lib.r-universe.dev)
 [![License: MIT OR Apache-2.0](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-synth/license.svg)](#license)
 [![OpenSSF Scorecard](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-synth/scorecard.svg)](https://scorecard.dev/viewer/?uri=github.com/wickra-lib/wickra-synth)
-[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-synth/best-practices.svg)](https://www.bestpractices.dev)
+[![OpenSSF Best Practices](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-synth/best-practices.svg)](https://www.bestpractices.dev/projects/18835)
 [![Build provenance](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-synth/provenance.svg)](https://github.com/wickra-lib/wickra-synth/attestations)
 [![Docs](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-synth/docs.svg)](https://synth.wickra.org)
 [![Verified across 10 languages](https://raw.githubusercontent.com/wickra-lib/.github/main/profile/badges/wickra-synth/verified.svg)](golden/)
@@ -26,11 +26,7 @@
 
 **Deterministic synthetic market microstructure — OHLCV, order book, trades and funding from a single seed, byte-identical across ten languages.**
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
-
-**Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
+The spec fields, the install line of each language and the measured generation speed are on **[synth.wickra.org](https://synth.wickra.org)**; the other Wickra products are listed under [Ecosystem](#ecosystem).
 
 Wickra Synth is one data-driven core, `wickra-synth-core`: a serde **`GenSpec`**
 describes a market regime, a fixed **portable PRNG** (SplitMix64 seeding
@@ -225,7 +221,9 @@ Wickra Synth is one repository in a family that shares a core and a
 ten-language binding surface:
 
 - [**wickra**](https://github.com/wickra-lib/wickra) — 515 streaming
-  indicators, the core everything else is built on.
+  indicators, the core everything else is built on; each is explained on
+  [docs.wickra.org](https://docs.wickra.org). Synth's candles, books and trades
+  have the shape they read.
 - [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — a
   streaming-native backtester where backtest and live are the same code path.
 - [**wickra-screener**](https://github.com/wickra-lib/wickra-screener) — scan

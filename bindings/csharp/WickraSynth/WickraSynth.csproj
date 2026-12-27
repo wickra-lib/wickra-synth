@@ -14,7 +14,7 @@
     <Authors>kingchenc</Authors>
     <Description>Deterministic synthetic market-microstructure generation for .NET over the Wickra C ABI: a seeded GenSpec produces byte-identical OHLCV candles, order-book snapshots, trades and funding across every language binding.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/wickra-lib/wickra-synth</PackageProjectUrl>
+    <PackageProjectUrl>https://synth.wickra.org</PackageProjectUrl>
     <RepositoryUrl>https://github.com/wickra-lib/wickra-synth</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>trading;synthetic;microstructure;determinism;ffi;native</PackageTags>

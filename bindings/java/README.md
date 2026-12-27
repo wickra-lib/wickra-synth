@@ -13,18 +13,12 @@
 
 **Deterministic synthetic market microstructure — for Java. `org.wickra:wickra-synth` — prebuilt native library inside the jar, no JNI, no system dependencies.**
 
-JVM bindings for the Wickra synthetic-microstructure generator over its C ABI
-hub, using the Foreign Function & Memory API (FFM / Panama). A `Synth` is built
-from a spec JSON and driven over a JSON boundary, so the result is byte-identical
-to every other Wickra Synth binding.
+`org.wickra.synth.Synth` calls the wickra-synth C library through the Foreign Function & Memory API (Panama) — no JNI glue to compile — and returns the generator's answers as JSON strings for whichever JSON library your project already uses.
 
 ## Requirements
 
-- JDK 22+ (the FFM API is stable since Java 22). Run with
-  `--enable-native-access=ALL-UNNAMED`.
-- The native C ABI library, built by `cargo build -p wickra-synth-c`.
-  The binding loads it from the directory named by the `native.lib.dir` system
-  property (the Maven build points it at the workspace `target/debug`).
+- JDK 22 or newer, started with `--enable-native-access=ALL-UNNAMED`, since `Native.java` binds the C functions through the FFM API.
+- The `wickra_synth` library. The published jar bundles it under `/native/<os>-<arch>/` and copies it to a temporary file on first use; `-Dnative.lib.dir=<dir>` takes precedence, which is how this repository's Maven build points at a `cargo build -p wickra-synth-c` output in `target/debug`.
 
 ## Install
 
@@ -44,9 +38,6 @@ Gradle:
 implementation("org.wickra:wickra-synth:0.2.3")
 ```
 
-The native library ships prebuilt per platform inside the jar and is
-extracted automatically on first use. There is nothing to compile.
-
 ## Quick start
 
 ```java
@@ -64,48 +55,25 @@ try (Synth synth = new Synth(spec)) {
 
 ### Surface
 
-- **`new Synth(String specJson)`** — build a synth from a spec JSON. Throws
-  `IllegalArgumentException` if the spec is invalid. Implements `AutoCloseable`;
-  use try-with-resources.
-- **`String command(String cmdJson)`** — apply a command envelope
-  (`{"cmd":"...", ...}`) and return the response JSON. Commands: `set_spec`,
-  `generate`, `generate_stream`, `version`.
-- **`static String version()`** — the crate version.
+- **`new Synth(String specJson)`** — the generator for one spec (seed, bars, start price, regimes, microstructure); a spec the core rejects throws `IllegalArgumentException`. `Synth` is `AutoCloseable`, so a try-with-resources block frees the native handle.
+- **`String command(String cmdJson)`** — sends `set_spec`, `generate`, `generate_stream` or `version` as `{"cmd": ...}` and returns the JSON answer.
+- **`static String version()`** — the wickra-synth version of the loaded native library.
 
-Domain errors (a bad command, an unknown command name) come back as an
-`{"ok": false, "error": ...}` response, not as an exception. Exceptions are
-reserved for an invalid spec at construction and hard failures at the C ABI
-boundary.
+`command` throws `IllegalStateException` on a closed `Synth` or when its measuring C call returns a negative code (null pointer, invalid UTF-8, a caught panic). A rejected spec or an unknown `cmd` is no exception: the returned string reads `{"ok":false,"error":"..."}`.
 
 ### Determinism
 
-The response bytes are identical across languages for a given seed, because the
-whole generator lives once in the Rust core and this binding forwards its JSON
-verbatim.
+`command` turns the bytes the C library wrote straight into a `String`, without a JSON round trip in Java, so for one seed it holds the same text the Go module and the Node addon return.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the Java Foreign Function & Memory API over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md).
+A `command` is two FFM downcalls inside a confined `Arena`, one to measure and one to write; the generator behind them is Rust's, measured at 10 000 bars with a 5-level book and 50 trades per bar in 14.4 ms ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
+- **Java API page:** <https://synth.wickra.org/api/java>
+- **Example:** [`examples/java/Gen.java`](https://github.com/wickra-lib/wickra-synth/blob/main/examples/java/Gen.java), run with `-Dnative.lib.dir` pointing at a local C ABI build.
 - **Repository:** <https://github.com/wickra-lib/wickra-synth>
-- **Docs** (guides, spec reference, cookbook): <https://synth.wickra.org>
-- **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-synth/tree/main/examples/java)
-
-- The main project: <https://github.com/wickra-lib/wickra-synth>
-- Documentation: <https://wickra.org>
-
-Wickra Synth ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
 
 ## Security
 

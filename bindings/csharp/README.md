@@ -17,14 +17,10 @@ Two projects live here:
 
 | Path | What it is |
 |------|------------|
-| [`WickraSynth/`](WickraSynth/) | The `Wickra.Synth` package: `Synth`, the P/Invoke surface, and the resolver that finds the native library. Its [README](WickraSynth/README.md) is the one NuGet renders. |
-| [`WickraSynth.Tests/`](WickraSynth.Tests/) | xUnit tests, including the golden-corpus check that this binding reproduces `golden/expected` byte for byte. |
+| [`WickraSynth/`](https://github.com/wickra-lib/wickra-synth/tree/main/bindings/csharp/WickraSynth) | The `Wickra.Synth` package: `Synth`, the P/Invoke surface, and the resolver that finds the native library. |
+| [`WickraSynth.Tests/`](https://github.com/wickra-lib/wickra-synth/tree/main/bindings/csharp/WickraSynth.Tests) | xUnit tests, including the golden-corpus check that this binding reproduces `golden/expected` byte for byte. |
 
-This file is the developer view; the package description a consumer reads on
-[nuget.org](https://www.nuget.org/packages/Wickra.Synth) is
-`WickraSynth/README.md`, packed by the csproj. Keeping the two separate is
-deliberate — a registry page has no repository around it, so it cannot link to
-sibling directories the way this one does.
+This file is also the package description on [nuget.org](https://www.nuget.org/packages/Wickra.Synth): `WickraSynth.csproj` packs `..\README.md` as its readme, which is why every link here is absolute.
 
 ## Install
 
@@ -32,8 +28,7 @@ sibling directories the way this one does.
 dotnet add package Wickra.Synth
 ```
 
-The native library ships prebuilt per platform under `runtimes/<rid>/native/`,
-selected automatically. There is nothing to compile. Targets .NET 8 and later.
+The package carries the C ABI library for each runtime identifier, and `DllResolver` (below) loads the matching one; the project targets .NET 8 or later.
 
 ### Building from this repository (contributors)
 
@@ -99,24 +94,13 @@ against the same header every other binding is held against.
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of `[LibraryImport]` P/Invoke over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md).
+`Synth.Command` crosses into the C ABI through `[LibraryImport]` and returns the response as a `string`; parsing it with `System.Text.Json` is the .NET side, generating it is Rust's — 100 000 bars with a 20-level book and one trade per bar in 79.6 ms ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-synth/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
+- **C# API page:** <https://synth.wickra.org/api/csharp>
+- **NuGet package:** [Wickra.Synth](https://www.nuget.org/packages/Wickra.Synth)
 - **Repository:** <https://github.com/wickra-lib/wickra-synth>
-- **Docs** (guides, spec reference, cookbook): <https://synth.wickra.org>
-- **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-synth/tree/main/examples/csharp)
-
-Wickra Synth ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
 
 ## Security
 

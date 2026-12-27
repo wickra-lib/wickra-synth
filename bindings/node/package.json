@@ -21,7 +21,7 @@
   "bugs": {
     "url": "https://github.com/wickra-lib/wickra-synth/issues"
   },
-  "homepage": "https://github.com/wickra-lib/wickra-synth",
+  "homepage": "https://synth.wickra.org",
   "files": [
     "index.js",
     "index.d.ts",

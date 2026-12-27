@@ -19,6 +19,12 @@ and — importantly — what it must not be used for.
 - **Contributors** — change the engine; gated by CI (fmt, clippy, tests, golden
   fixtures, cargo-deny, CodeQL, Scorecard).
 
+## Trust boundary
+
+One thing comes in from outside, the `GenSpec`, as JSON through `command_json` or from
+a file the CLI reads. `GenSpec::validate` stands between it and the generator.
+Whatever asked for the data is trusted to have chosen a sensible size.
+
 ## Threats and mitigations
 
 - **Non-deterministic output.** The single biggest risk to the product's value.

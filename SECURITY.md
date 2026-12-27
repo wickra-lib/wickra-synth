@@ -10,13 +10,12 @@ must never be used for any security purpose. See
 
 ## Supported versions
 
-This project is pre-release. Security fixes target the `main` branch and the most
-recent published version once a release exists.
+Security fixes target the `main` branch and the latest release.
 
 | Version | Supported |
 |---------|-----------|
 | `main`  | ✅        |
-| `0.2.3` (upcoming) | ✅ |
+| `0.2.3` (latest) | ✅ |
 
 ## Reporting a vulnerability
 
@@ -29,7 +28,7 @@ problems.** Report privately through either channel:
 
 Include a description, affected version/commit, reproduction steps and impact.
 
-We aim to acknowledge within a few days, agree a disclosure timeline, and credit
+We acknowledge a report within 5 working days, agree a disclosure timeline, and credit
 reporters who wish to be named once a fix ships.
 
 ## Scope
@@ -49,6 +48,17 @@ work — a timeline that overflows `i64`, a zero depth, a non-finite parameter �
 and it does not second-guess a spec that merely asks for a lot. A process that
 accepts specs from an untrusted source has to bound them itself, the same way it
 would bound any other size it was handed.
+
+## Provenance of a release
+
+```bash
+gh attestation verify <file> --repo wickra-lib/wickra-synth
+```
+
+Here that covers the command-line archives too, beside the crates, the Python
+distributions, the NuGet package, the jar and the C ABI archives. The answer it
+gives, the npm packages, the signed tag and the rules for dependencies are explained
+on [Releases and supply chain](https://docs.wickra.org/Releases-and-Supply-Chain).
 
 ## Vulnerability disclosure (VEX)
 
