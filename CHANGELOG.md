@@ -13,6 +13,10 @@ Corrected documentation and refreshed dependencies; the library code is unchange
 
 ### Changed
 
+- **Built on wickra-core 2.2.2.** Fifteen bounded oscillators, among them
+  `Stochastic`, `WilliamsR`, `Cmo` and `Tsi`, stay inside their documented range at
+  saturation; other values of these indicators move by at most a few units in the last
+  place.
 - **A draft pull request cannot be merged by accident.** The ci-ok gate
   now runs on a draft and fails there; skipped, it counted as passed and let
   auto-merge merge a draft the moment it was marked ready, before its CI ran.
