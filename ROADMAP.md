@@ -1,10 +1,10 @@
 # Roadmap
 
-Wickra Synth is pre-1.0. The near-term focus is a stable, byte-deterministic core
-and the ten-language binding surface; the themes below are directional, not
-commitments, and may change.
+Wickra Synth is pre-1.0. The byte-deterministic core and the ten-language binding
+surface are released; the themes further down are directional, not commitments, and
+may change.
 
-## Toward 0.1.0
+## Shipped
 
 - The `wickra-synth-core` engine: `GenSpec` model, the portable SplitMix64 → xoshiro256++
   PRNG, the price walk, and order-book / trade / funding synthesis.
@@ -12,7 +12,7 @@ commitments, and may change.
 - The ten-language binding surface (C ABI hub + native Python/Node/WASM).
 - Golden fixtures pinning cross-platform and cross-language byte-parity.
 
-## Beyond 0.1.0
+## Ahead
 
 - **Multi-symbol universes** — generate several correlated instruments at once.
 - **Correlated regimes** — shared factors driving a basket, for portfolio-level
